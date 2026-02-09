@@ -60,7 +60,7 @@ npm run demo
 Here is the **LWW-Set** (Last-Write-Wins) in action. This is how you solve the "Offline Problem":
 
 ```typescript
-import { LWWSet } from "./src/types/sets/LWWSet";
+import { LWWSet } from "./src";
 
 const nodeA = new LWWSet("server-1");
 const nodeB = new LWWSet("server-2");

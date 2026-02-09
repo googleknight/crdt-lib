@@ -1,10 +1,12 @@
 import { PNCounter } from "../PNCounter";
+import { createSeededRandom } from "../../../utils/test-helpers";
 
 describe("PNCounter Simulation (Chaos Monkey)", () => {
   it("should converge perfectly across 5 nodes with random increments and decrements", () => {
     const numNodes = 5;
     const numOps = 300;
     const nodes: PNCounter[] = [];
+    const random = createSeededRandom(42);
 
     for (let i = 0; i < numNodes; i++) {
       nodes.push(new PNCounter(`node-${i}`));
@@ -13,9 +15,9 @@ describe("PNCounter Simulation (Chaos Monkey)", () => {
     const ops: (() => void)[] = [];
 
     for (let i = 0; i < numOps; i++) {
-      const nodeIndex = Math.floor(Math.random() * numNodes);
-      const amount = Math.floor(Math.random() * 5) + 1;
-      const isIncrement = Math.random() > 0.4; // Slightly biased towards increment
+      const nodeIndex = Math.floor(random() * numNodes);
+      const amount = Math.floor(random() * 5) + 1;
+      const isIncrement = random() > 0.4; // Slightly biased towards increment
 
       ops.push(() => {
         if (isIncrement) {
@@ -29,8 +31,8 @@ describe("PNCounter Simulation (Chaos Monkey)", () => {
     // Chaotic merges
     for (let i = 0; i < 100; i++) {
       ops.push(() => {
-        const from = Math.floor(Math.random() * numNodes);
-        const to = Math.floor(Math.random() * numNodes);
+        const from = Math.floor(random() * numNodes);
+        const to = Math.floor(random() * numNodes);
         if (from !== to) {
           nodes[to]!.merge(nodes[from]!);
         }
@@ -39,7 +41,7 @@ describe("PNCounter Simulation (Chaos Monkey)", () => {
 
     // Shuffle
     for (let i = ops.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(random() * (i + 1));
       [ops[i], ops[j]] = [ops[j]!, ops[i]!];
     }
 
