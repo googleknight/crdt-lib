@@ -6,6 +6,8 @@ You know how you can go into a tunnel, keep typing in a shared note, and when yo
 
 This project is a **TypeScript playground** to understand, build, and break CRDTs. No complex academic jargon—just clean code and reliable merge logic.
 
+_✨ **AI-Assisted, Human-Directed.** AI helped polish the docs, structure, and code, but every single line was personally reviewed and steered by [Shubham Mathur](https://github.com/googleknight/)_
+
 ---
 
 ## ⚡️ The "Menu" (What's Inside)
@@ -26,40 +28,13 @@ We’ve implemented the core data structures you actually need to know.
 We keep things clean. Logic lives in `src`, and tests live right next to the code so you never get lost.
 
 ```text
-/crdt-lib
-├── .github/                   # CI/CD: Automated testing actions
-│   └── workflows/
-│       └── test.yml
-│
 ├── src/
-│   ├── crdts/
-│   │   ├── counters/
-│   │   │   ├── GCounter.ts
-│   │   │   └── __tests__/
-│   │   │       ├── GCounter.unit.test.ts
-│   │   │       ├── GCounter.int.test.ts
-│   │   │       └── GCounter.sim.test.ts
-│   │   │
-│   │   └── sets/
-│   │       ├── LWWSet.ts
-│   │       └── __tests__/
-│   │           └── ...
-│   │
-│   ├── interfaces/            # The Contracts (ICRDT, IClock)
-│   │   └── index.ts
-│   │
-│   ├── utils/                 # Helpers (hashing, timestamps)
-│   │   └── index.ts
-│   │
-│   └── index.ts               # The "Barrel File" (Exports everything)
-│
-├── .gitignore                 # Standard git ignore (node_modules, dist)
-├── .eslintrc.json             # Linting rules
-├── .prettierrc                # Formatting rules
-├── jest.config.js             # Test runner config
-├── package.json               # Dependencies & Scripts
-├── tsconfig.json              # TypeScript compiler settings
-└── README.md                  # The documentation
+│   ├── crdts/         # Math & Logic (Counters, Sets)
+│   ├── interfaces/    # CRDT Contracts
+│   └── index.ts       # Main Entry
+├── docs/              # Detailed CRDT deep-dives
+├── package.json       # Scripts & Deps
+└── tsconfig.json      # TS Config
 ```
 
 ---
