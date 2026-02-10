@@ -1,112 +1,119 @@
-# 🔮 CRDTs: The "Magic" Behind Real-Time Sync
+# 🔮 CRDTs: The “Magic” Behind Real-Time Sync
 
-**Welcome to the reference implementation of Conflict-free Replicated Data Types.**
+**A TypeScript playground for exploring Local-First systems and offline consistency.**
 
-You know how you can go into a tunnel, keep typing in a shared note, and when you come back online, everything just... works? That's not magic. It's math. And this repo proves it.
+This repository is a reference implementation of **Conflict-free Replicated Data Types (CRDTs)**.
 
-This project is a **TypeScript playground** to understand, build, and break CRDTs. No complex academic jargon—just clean code and reliable merge logic.
+CRDTs are data structures that allow multiple replicas to update state independently and still converge to the same result after merging, without coordination or a central authority.
+
+The goal of this project is to understand those guarantees by implementing common CRDTs from scratch, focusing on merge logic, correctness, and testability. Networking, storage, and transport layers are intentionally out of scope.
 
 _✨ **AI-Assisted, Human-Directed.** AI helped polish the docs, structure, and code, but every single line was personally reviewed and steered by [Shubham Mathur](https://github.com/googleknight/)_
 
 ---
 
-## ⚡️ The "Menu" (What's Inside)
+## ⚡️ The “Menu” (What’s Inside)
 
-We’ve implemented the core data structures you actually need to know.
+These are the CRDTs you actually need to understand to grok most local-first systems.
 
-| The CRDT       | What it does                                  | Real World Example                       |
-| -------------- | --------------------------------------------- | ---------------------------------------- |
-| **G-Counter**  | A number that only goes up.                   | YouTube View Counts, Odometers.          |
-| **PN-Counter** | A number that goes up and down.               | Reddit Karma, Shopping Cart items.       |
-| **G-Set**      | A list you can add to, but never delete from. | Server Logs, Audit Trails.               |
-| **LWW-Set**    | A list where the last writer wins.            | User Settings, Collaborative Todo Lists. |
+| The CRDT       | What it does                                | Real-World Example                |
+| -------------- | ------------------------------------------- | --------------------------------- |
+| **G-Counter**  | A number that only goes up                  | View counts, metrics              |
+| **PN-Counter** | A number that goes up and down              | Inventory, scores                 |
+| **G-Set**      | A set you can add to, but never delete from | Audit logs, append-only histories |
+| **LWW-Set**    | A set where the last write wins             | User settings, simple sync state  |
+
+All of these follow standard **state-based CRDT** merge semantics and guarantee convergence under concurrent updates.
 
 ---
 
-## 📂 How It's Structured
+## 📂 How It’s Structured
 
-We keep things clean. Logic lives in `src`, and tests live right next to the code so you never get lost.
+Nothing fancy here. Logic lives in `src`, docs live in `docs`, and tests sit close to the code so you don’t have to hunt for them.
 
 ```text
 ├── src/
-│   ├── crdts/         # Math & Logic (Counters, Sets)
-│   ├── interfaces/    # CRDT Contracts
-│   └── index.ts       # Main Entry
-├── docs/              # Detailed CRDT deep-dives
-├── package.json       # Scripts & Deps
-└── tsconfig.json      # TS Config
+│   ├── crdts/         # The math & merge logic
+│   ├── interfaces/   # Shared CRDT contracts
+│   └── index.ts      # Public entry point
+├── docs/              # Conceptual deep dives
+├── package.json
+└── tsconfig.json
 ```
 
 ---
 
 ## 🛠 Quick Start
 
-Want to see it in action?
+If you want to poke at it locally:
 
 ```bash
-# 1. Clone it
-git clone https://github.com/shubham/crdt-reference-library.git
-
-# 2. Install deps
+git clone https://github.com/googleknight/crdt-lib.git
+cd crdt-lib
 npm install
-
-# 3. Run the live demo
 npm run demo
-
 ```
 
-### Usage Snippet
+---
 
-Here is the **LWW-Set** (Last-Write-Wins) in action. This is how you solve the "Offline Problem":
+## ✍️ Example: LWW-Set in Action
 
-```typescript
+Here’s a simple example showing how conflicts disappear without coordination.
+
+```ts
 import { LWWSet } from "./src";
 
-const nodeA = new LWWSet("server-1");
-const nodeB = new LWWSet("server-2");
+const nodeA = new LWWSet("node-a");
+const nodeB = new LWWSet("node-b");
 
-// 1. We go offline. Chaos ensues.
+// Everyone goes offline
 nodeA.add("Milk");
 nodeB.add("Eggs");
 nodeB.add("Milk");
-nodeB.remove("Milk"); // User B changed their mind instantly
+nodeB.remove("Milk"); // Changed their mind
 
-// 2. Internet comes back. Sync time.
+// Everyone comes back online
 nodeA.merge(nodeB);
 
-// 3. The result?
-// 'Milk' is gone because the delete happened slightly later.
-console.log(nodeA.value); // ['Eggs']
+// Deterministic result
+console.log(nodeA.value); // ["Eggs"]
 ```
+
+No locks. No leader. No drama.
 
 ---
 
 ## 🧪 The "Chaos" Testing Strategy
 
-CRDTs are easy to write but hard to get right. A simple unit test isn't enough. We use a **3-Tier Testing Strategy** to ensure this code is bulletproof.
+CRDTs are easy to write and surprisingly easy to get subtly wrong.
 
-| Command             | The Test        | What it proves                                                                                                                             |
-| ------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run test:unit` | **Unit**        | "Does the math work?" (Basic logic)                                                                                                        |
-| `npm run test:int`  | **Integration** | "Can Node A talk to Node B?" (Merging logic)                                                                                               |
-| `npm run test:sim`  | **Simulation**  | **The Chaos Monkey.** We throw 100+ random operations at 5 nodes in random order. If they don't sync perfectly at the end, the test fails. |
+A couple of unit tests won’t cut it.
 
-To run the full suite:
+This repo uses a **three-layer testing strategy** to keep things honest.
 
-```bash
-npm test
+| Command             | Test Type   | What it answers                               |
+| ------------------- | ----------- | --------------------------------------------- |
+| `npm run test:unit` | Unit tests  | “Does the math work?”                         |
+| `npm run test:int`  | Integration | “Can replicas actually merge?”                |
+| `npm run test:sim`  | Simulation  | “Does everything still converge under chaos?” |
 
-```
+The simulation tests throw large numbers of randomized operations at multiple replicas in random orders. If they don’t all end up with the same final state, the test fails.
 
 ---
 
-## 🤝 Want to contribute?
+## 🤝 Want to Contribute?
 
-Found a bug? Want to implement a **Sequence CRDT** (Text editing)?
+Found a bug? Want to add something spicy like a **Sequence CRDT**?
 
-1. Fork it.
-2. Create a branch (`feature/cool-new-algo`).
-3. Write your code + the 3 tests.
-4. PR it.
+1. Fork the repo
+2. Create a branch
+3. Add code **and** tests
+4. Open a PR
 
-**Happy Syncing.** 🚀
+---
+
+## 👋 Author
+
+Built and maintained by [**Shubham Mathur**](https://github.com/googleknight)
+
+Happy syncing 🚀
